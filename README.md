@@ -21,19 +21,23 @@ Both nodes use the **OpenGL** normal convention (+Y up) by default, with a `dire
 
 ```bash
 # Nuke 16.0
-cmake -G "Visual Studio 17 2022" -A x64 -B build -DNUKE_ROOT="C:/Program Files/Nuke16.0v6"
+cmake -G "Visual Studio 17 2022" -A x64 -B build -DNUKE_ROOT="C:/Program Files/Nuke16.0v6" -DNuke_DIR="C:/Program Files/Nuke16.0v6/cmake"
 cmake --build build --config Release
 
 # Nuke 15.1
-cmake -G "Visual Studio 17 2022" -A x64 -B build151 -DNUKE_ROOT="C:/Program Files/Nuke15.1v5"
+cmake -G "Visual Studio 17 2022" -A x64 -B build151 -DNUKE_ROOT="C:/Program Files/Nuke15.1v5" -DNuke_DIR="C:/Program Files/Nuke15.1v5/cmake"
 cmake --build build151 --config Release
 ```
+
+Set both `NUKE_ROOT` and `Nuke_DIR` to the Nuke version you are building for. With `NUKE_ROOT` alone, CMake can pick up another installed Nuke (for example the newest one), and the resulting DLL fails to load in the version you wanted.
+
+Nuke 14.1v8 and 17.0v4 build the same way: change the version in both paths and use a separate build folder.
 
 Both nodes are compiled into a single `NormalHeight.dll`.
 
 ### Deployment
 
-Set the `VMT_NUKE_DEPLOY_DIR` environment variable (or pass `-DDEPLOY_DIR=...`). The build's POST_BUILD step copies the DLL into a per-version subfolder (`16.0/` or `15.1/`), chosen automatically from the NDK include path.
+Set the `VMT_NUKE_DEPLOY_DIR` environment variable (or pass `-DDEPLOY_DIR=...`). The build's POST_BUILD step copies the DLL into a per-version subfolder (`16.0/` or `15.1/`), chosen automatically from the NDK include path. Builds for other Nuke versions are not copied; copy those DLLs by hand.
 
 ## Usage
 
