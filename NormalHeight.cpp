@@ -173,6 +173,12 @@ static int nextPow2(int v)
 } // namespace fftutil
 
 
+// Input channels both nodes request in getRequests(). This must cover every channel
+// renderStripe() fetches: planes are always rendered as the full rgba layer, so
+// fetchPlane() reads alpha too. Fetching an unrequested channel makes Nuke abort the
+// fetch, and the abort sticks: node.sample() then returns 0 for every node.
+static const ChannelSet kInputChannels(Mask_RGBA);
+
 static inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
 
 
@@ -583,7 +589,7 @@ public:
         Box inBox = box;
         inBox.expand(1);                         // central differences need ±1
         inBox.intersect(input0().info());
-        reqData.request(&input0(), inBox, Mask_RGB, count);
+        reqData.request(&input0(), inBox, kInputChannels, count);
     }
 
     bool useStripes() const override { return false; }
@@ -794,7 +800,7 @@ public:
     {
         // FC integration needs the whole image.
         const Box& b = input0().info().box();
-        reqData.request(&input0(), b, Mask_RGB, count);
+        reqData.request(&input0(), b, kInputChannels, count);
     }
 
     bool useStripes() const override { return false; }
